@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>那些生命里的人 - 小程序原型</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="preview">
+      <section class="phone-shell" aria-label="小程序预览">
+        <div class="phone">
+          <header class="status-bar" aria-label="系统状态栏">
+            <span>20:26</span>
+            <span class="status-icons">5G 100%</span>
+          </header>
+
+          <nav class="mini-nav" aria-label="小程序导航">
+            <button class="icon-button" aria-label="返回">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <strong id="navTitle">那些生命里的人</strong>
+            <button class="capsule-button" aria-label="更多">
+              <span></span><span></span>
+            </button>
+          </nav>
+
+          <div class="app-viewport">
+            <section class="screen is-active" id="screen-home" aria-labelledby="homeTitle">
+              <div class="screen-header">
+                <p class="eyebrow">PRIVATE ARCHIVE</p>
+                <h1 id="homeTitle">那些生命里的人</h1>
+                <p>把重要的人和每一次相遇，慢慢收进一条可回看的时间线。</p>
+              </div>
+
+              <label class="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input id="searchInput" type="search" placeholder="搜索人、地点、回忆关键词" />
+              </label>
+
+              <div class="stats-grid" aria-label="关系数据">
+                <article>
+                  <span>重要的人</span>
+                  <strong id="statPeople">28</strong>
+                </article>
+                <article>
+                  <span>记录</span>
+                  <strong id="statRecords">146</strong>
+                </article>
+                <article>
+                  <span>相识最久</span>
+                  <strong>18年</strong>
+                </article>
+              </div>
+
+              <section class="section-block">
+                <div class="section-title">
+                  <h2>最近见过</h2>
+                  <button class="text-button" data-tab-target="timeline">全部</button>
+                </div>
+                <div class="person-list" id="recentList"></div>
+              </section>
+
+              <section class="section-block">
+                <div class="section-title">
+                  <h2>值得想起</h2>
+                  <button class="text-button" data-tab-target="add">记录</button>
+                </div>
+                <div class="reminder-grid" id="reminderGrid"></div>
+              </section>
+            </section>
+
+            <section class="screen" id="screen-people" aria-labelledby="peopleTitle">
+              <div class="profile-hero">
+                <div class="avatar avatar-large" id="profileAvatar"></div>
+                <div>
+                  <p class="eyebrow">PERSON PROFILE</p>
+                  <h1 id="peopleTitle">林晓</h1>
+                  <p id="profileKnown">相识 12 年 4 个月</p>
+                </div>
+              </div>
+
+              <div class="tag-row" id="profileTags"></div>
+
+              <div class="profile-metrics">
+                <article>
+                  <span>第一次见</span>
+                  <strong id="firstMet">2013.09.03</strong>
+                </article>
+                <article>
+                  <span>最近见面</span>
+                  <strong id="lastMet">2026.05.18</strong>
+                </article>
+                <article>
+                  <span>共同记录</span>
+                  <strong id="meetingCount">32</strong>
+                </article>
+              </div>
+
+              <section class="section-block">
+                <div class="section-title">
+                  <h2>关系时间轴</h2>
+                </div>
+                <div class="milestone-list" id="profileMilestones"></div>
+              </section>
+
+              <section class="section-block">
+                <div class="section-title">
+                  <h2>共同照片</h2>
+                  <button class="text-button" data-tab-target="add">新增</button>
+                </div>
+                <div class="photo-strip">
+                  <div class="photo-thumb photo-a"></div>
+                  <div class="photo-thumb photo-b"></div>
+                  <div class="photo-thumb photo-c"></div>
+                  <div class="photo-thumb photo-d"></div>
+                </div>
+              </section>
+
+              <button class="primary-action" data-tab-target="add">记录一次见面</button>
+            </section>
+
+            <section class="screen" id="screen-timeline" aria-labelledby="timelineTitle">
+              <div class="compact-header">
+                <div>
+                  <p class="eyebrow">TIMELINE</p>
+                  <h1 id="timelineTitle">相遇时间线</h1>
+                </div>
+                <button class="icon-button filled" data-tab-target="add" aria-label="新增记录">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="segmented" role="tablist" aria-label="时间线筛选">
+                <button class="is-selected" data-filter="all">全部</button>
+                <button data-filter="lin">林晓</button>
+                <button data-filter="chen">陈野</button>
+                <button data-filter="su">苏禾</button>
+              </div>
+
+              <div class="timeline" id="timelineList"></div>
+            </section>
+
+            <section class="screen" id="screen-add" aria-labelledby="addTitle">
+              <div class="compact-header">
+                <div>
+                  <p class="eyebrow">NEW MEMORY</p>
+                  <h1 id="addTitle">新增见面</h1>
+                </div>
+              </div>
+
+              <form class="memory-form" id="memoryForm">
+                <label>
+                  <span>见面日期</span>
+                  <input name="date" type="date" value="2026-06-02" />
+                </label>
+                <label>
+                  <span>地点</span>
+                  <input name="place" type="text" value="上海 · 武康路" />
+                </label>
+                <fieldset>
+                  <legend>一起的人</legend>
+                  <div class="chip-picker" id="peoplePicker"></div>
+                </fieldset>
+                <fieldset>
+                  <legend>这次感觉</legend>
+                  <div class="chip-picker mood-picker">
+                    <label><input type="radio" name="mood" value="轻松" checked />轻松</label>
+                    <label><input type="radio" name="mood" value="珍贵" />珍贵</label>
+                    <label><input type="radio" name="mood" value="想念" />想念</label>
+                  </div>
+                </fieldset>
+                <label>
+                  <span>照片</span>
+                  <div class="upload-grid" aria-label="照片上传区">
+                    <div class="photo-thumb photo-b"></div>
+                    <button type="button" class="upload-tile" aria-label="添加照片">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                    </button>
+                  </div>
+                </label>
+                <label>
+                  <span>回忆片段</span>
+                  <textarea name="note" rows="4">聊了很久最近的变化，傍晚走到路口时突然觉得，能一直见面是一件很幸运的事。</textarea>
+                </label>
+                <label class="switch-row">
+                  <span>仅自己可见</span>
+                  <input name="private" type="checkbox" checked />
+                </label>
+                <button class="primary-action" type="submit">保存记录</button>
+              </form>
+            </section>
+
+            <section class="screen" id="screen-memories" aria-labelledby="memoriesTitle">
+              <div class="compact-header">
+                <div>
+                  <p class="eyebrow">MEMORIES</p>
+                  <h1 id="memoriesTitle">回忆统计</h1>
+                </div>
+              </div>
+
+              <div class="segmented" role="tablist" aria-label="回忆视图">
+                <button class="is-selected" data-memory-tab="year">年份</button>
+                <button data-memory-tab="map">地图</button>
+                <button data-memory-tab="photos">照片</button>
+              </div>
+
+              <section class="memory-panel is-active" id="memory-year">
+                <div class="section-title">
+                  <h2>2026 相遇热力</h2>
+                  <span>36 次</span>
+                </div>
+                <div class="heatmap" id="heatmap"></div>
+                <div class="data-cards">
+                  <article><span>最常见的人</span><strong>林晓</strong></article>
+                  <article><span>最多地点</span><strong>上海</strong></article>
+                </div>
+              </section>
+
+              <section class="memory-panel" id="memory-map">
+                <div class="map-card">
+                  <div class="map-dot dot-a"></div>
+                  <div class="map-dot dot-b"></div>
+                  <div class="map-dot dot-c"></div>
+                </div>
+                <div class="milestone-list">
+                  <article><strong>上海</strong><span>76 条记录</span></article>
+                  <article><strong>杭州</strong><span>18 条记录</span></article>
+                  <article><strong>成都</strong><span>9 条记录</span></article>
+                </div>
+              </section>
+
+              <section class="memory-panel" id="memory-photos">
+                <div class="photo-grid">
+                  <div class="photo-thumb photo-a"></div>
+                  <div class="photo-thumb photo-b"></div>
+                  <div class="photo-thumb photo-c"></div>
+                  <div class="photo-thumb photo-d"></div>
+                  <div class="photo-thumb photo-e"></div>
+                  <div class="photo-thumb photo-f"></div>
+                </div>
+              </section>
+            </section>
+          </div>
+
+          <footer class="tab-bar" aria-label="底部导航">
+            <button class="tab is-active" data-tab="home" aria-label="首页">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+              <span>首页</span>
+            </button>
+            <button class="tab" data-tab="people" aria-label="人物">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+              <span>人物</span>
+            </button>
+            <button class="tab" data-tab="timeline" aria-label="时间线">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 7h8M8 12h8M8 17h8" /></svg>
+              <span>时间线</span>
+            </button>
+            <button class="tab" data-tab="add" aria-label="记录">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              <span>记录</span>
+            </button>
+            <button class="tab" data-tab="memories" aria-label="回忆">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 16v-5m4 5V8m4 8v-3" /></svg>
+              <span>回忆</span>
+            </button>
+          </footer>
+        </div>
+      </section>
+
+      <aside class="product-panel" aria-label="产品说明">
+        <p class="eyebrow">LOCAL PROTOTYPE</p>
+        <h2>那些生命里的人</h2>
+        <p>一个私密的关系档案小程序：记录重要朋友、相识多久、每次见面、照片、地点与共同回忆。</p>
+        <img
+          class="project-summary"
+          src="./assets/project-summary.svg"
+          alt="项目内容总结图：人物档案、相遇时间线、回忆统计和纪念提醒共同组成私密关系档案"
+        />
+        <div class="panel-list">
+          <article>
+            <strong>第一版重点</strong>
+            <span>人物档案、相遇时间线、照片记录、纪念提醒。</span>
+          </article>
+          <article>
+            <strong>长期价值</strong>
+            <span>年度回顾、城市足迹、关系里程碑、纪念册导出。</span>
+          </article>
+          <article>
+            <strong>设计原则</strong>
+            <span>默认私密、轻量记录、低打扰提醒、长期沉淀。</span>
+          </article>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">已保存记录</div>
+    <script src="./app.js"></script>
+  </body>
+</html>
