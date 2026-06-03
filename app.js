@@ -94,10 +94,13 @@ const reminders = [
 ];
 
 let selectedPersonId = "lin";
+let activeTab = "home";
+let peopleView = "list";
+const viewHistory = [];
 
 const tabTitles = {
   home: "那些生命里的人",
-  people: "人物档案",
+  people: "人物",
   timeline: "相遇时间线",
   add: "新增见面",
   memories: "回忆统计",
@@ -110,29 +113,69 @@ function formatPerson(id) {
   return people.find((person) => person.id === id) || people[0];
 }
 
-function switchTab(tab) {
+function currentViewState() {
+  return { tab: activeTab, peopleView };
+}
+
+function setPeopleView(view) {
+  peopleView = view;
+  $("#peopleDirectory").classList.toggle("is-hidden", view !== "list");
+  $("#profileDetail").classList.toggle("is-hidden", view !== "profile");
+  $("#navTitle").textContent = view === "profile" ? "人物档案" : tabTitles.people;
+}
+
+function switchTab(tab, options = {}) {
+  const { record = true, peopleMode = "list" } = options;
+  if (!tab || !$(`#screen-${tab}`)) return;
+  const isSameView = tab === activeTab && (tab !== "people" || peopleMode === peopleView);
+  if (isSameView) return;
+  if (record) {
+    viewHistory.push(currentViewState());
+  }
+  activeTab = tab;
   $$(".screen").forEach((screen) => screen.classList.remove("is-active"));
   $(`#screen-${tab}`).classList.add("is-active");
   $$(".tab").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.tab === tab);
   });
   $("#navTitle").textContent = tabTitles[tab];
+  if (tab === "people") {
+    setPeopleView(peopleMode);
+  }
+}
+
+function restoreView(state) {
+  activeTab = state.tab;
+  $$(".screen").forEach((screen) => screen.classList.remove("is-active"));
+  $(`#screen-${state.tab}`).classList.add("is-active");
+  $$(".tab").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.tab === state.tab);
+  });
+  $("#navTitle").textContent = tabTitles[state.tab];
+  if (state.tab === "people") {
+    setPeopleView(state.peopleView || "list");
+  }
+}
+
+function goBack() {
+  const previousTab = viewHistory.pop();
+  restoreView(previousTab || { tab: "home", peopleView: "list" });
 }
 
 function renderRecentList(items = people) {
   $("#recentList").innerHTML = items
     .map(
       (person) => `
-        <article class="person-row">
+        <button class="person-row" data-person="${person.id}" type="button" aria-label="查看${person.name}">
           <div class="avatar ${person.avatar}" aria-hidden="true"></div>
           <div>
             <strong>${person.name}</strong>
             <p>${person.summary}</p>
           </div>
-          <button data-person="${person.id}" aria-label="查看${person.name}">
+          <span class="person-arrow" aria-hidden="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-          </button>
-        </article>
+          </span>
+        </button>
       `,
     )
     .join("");
@@ -147,6 +190,25 @@ function renderReminders() {
           <strong>${item.title}</strong>
           <p>${item.text}</p>
         </article>
+      `,
+    )
+    .join("");
+}
+
+function renderPeopleList() {
+  $("#peopleList").innerHTML = people
+    .map(
+      (person) => `
+        <button class="person-row" data-person="${person.id}" type="button" aria-label="查看${person.name}">
+          <div class="avatar ${person.avatar}" aria-hidden="true"></div>
+          <div>
+            <strong>${person.name}</strong>
+            <p>${person.known} · ${person.count} 条记录</p>
+          </div>
+          <span class="person-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </span>
+        </button>
       `,
     )
     .join("");
@@ -218,9 +280,23 @@ function showToast(message) {
   setTimeout(() => toast.classList.remove("is-visible"), 1800);
 }
 
+function applyInitialRoute() {
+  const tab = new URLSearchParams(window.location.search).get("tab");
+  if (tab && tabTitles[tab]) {
+    switchTab(tab, { record: false, peopleMode: "list" });
+  }
+}
+
 function bindEvents() {
+  $('.mini-nav [aria-label="返回"]').addEventListener("click", goBack);
+
   $$(".tab").forEach((button) => {
-    button.addEventListener("click", () => switchTab(button.dataset.tab));
+    button.addEventListener("click", () => {
+      switchTab(button.dataset.tab, {
+        peopleMode: "list",
+        record: button.dataset.tab !== activeTab,
+      });
+    });
   });
 
   $$("[data-tab-target]").forEach((button) => {
@@ -228,11 +304,19 @@ function bindEvents() {
   });
 
   $("#recentList").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-person]");
-    if (!button) return;
-    selectedPersonId = button.dataset.person;
+    const row = event.target.closest(".person-row[data-person]");
+    if (!row) return;
+    selectedPersonId = row.dataset.person;
     renderProfile();
-    switchTab("people");
+    switchTab("people", { peopleMode: "profile" });
+  });
+
+  $("#peopleList").addEventListener("click", (event) => {
+    const row = event.target.closest(".person-row[data-person]");
+    if (!row) return;
+    selectedPersonId = row.dataset.person;
+    renderProfile();
+    switchTab("people", { peopleMode: "profile" });
   });
 
   $$(".segmented [data-filter]").forEach((button) => {
@@ -292,12 +376,14 @@ function bindEvents() {
 function init() {
   renderRecentList();
   renderReminders();
+  renderPeopleList();
   renderProfile();
   renderTimeline();
   renderPeoplePicker();
   renderHeatmap();
   updateStats();
   bindEvents();
+  applyInitialRoute();
 }
 
 init();
